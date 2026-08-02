@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mosawer Wafa Ultra Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg-0:#080b14;
+    --bg-1:#0c101c;
+    --panel:#121826;
+    --panel-2:#182032;
+    --panel-3:#1f2a42;
+    --brass:#ff4d5e;
+    --brass-bright:#ff6b78;
+    --teal:#4fd8ff;
+    --teal-dim:#1f8fb0;
+    --text:#f2f4f8;
+    --text-dim:#8792a8;
+    --danger:#ff4d5e;
+    --line: rgba(79,216,255,0.16);
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 800px at 12% -8%, rgba(79,216,255,0.55), transparent 55%),
+      radial-gradient(1100px 750px at 105% 105%, rgba(255,77,94,0.5), transparent 55%),
+      linear-gradient(160deg, #071018 0%, #0a0d16 45%, #120a10 100%);
+    font-family:'Manrope', 'Vazirmatn', sans-serif;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 14px;
+  }
+
+  .stage{
+    width:100%;
+    max-width:920px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+
+  /* ---------- Header ---------- */
+  .brand{
+    text-align:center;
+  }
+  .brand .eyebrow{
+    font-family:'Vazirmatn', sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    color:var(--teal);
+    text-transform:none;
+    margin-bottom:6px;
+    opacity:0.9;
+  }
+  .brand h1{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:800;
+    font-size:clamp(20px, 4vw, 32px);
+    letter-spacing:0.01em;
+    margin:0;
+    direction:ltr;
+    display:inline-block;
+    color:#fff8f0;
+    background:linear-gradient(90deg, #ff8a1e 0%, #ff8a1e 48%, #ff2e2e 52%, #ff2e2e 100%);
+    padding:12px 26px;
+    border-radius:12px;
+    box-shadow:
+      0 4px 0 #a3220f,
+      0 10px 22px -6px rgba(255,60,20,0.55),
+      inset 0 1px 0 rgba(255,255,255,0.3);
+    text-shadow:0 1px 3px rgba(0,0,0,0.35);
+  }
+  .brand h1 .accent{ color:#fff; }
+  .brand .sub{
+    font-family:'Vazirmatn', sans-serif;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-top:6px;
+  }
+
+  /* ---------- Mode dial (signature element) ---------- */
+  .dial-wrap{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family:'Vazirmatn', sans-serif;
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .dial-wrap .lbl{ min-width:44px; text-align:center; transition:color .25s; }
+  .dial-wrap .lbl.active{ color:var(--brass-bright); font-weight:700; }
+
+  .dial{
+    position:relative;
+    width:76px;
+    height:38px;
+    border-radius:999px;
+    background:linear-gradient(180deg, #0d1320, #161f33);
+    border:1px solid var(--line);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.02);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .dial .track-tick{
+    position:absolute;
+    top:50%; left:8px; right:8px;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 9px);
+    transform:translateY(-50%);
+    opacity:0.6;
+  }
+  .dial .knob{
+    position:absolute;
+    top:3px; left:3px;
+    width:32px; height:32px;
+    border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #ffb3ba, var(--brass) 55%, #7a1620 100%);
+    box-shadow:0 2px 6px rgba(0,0,0,0.5), 0 0 12px rgba(255,77,94,0.35);
+    transition:left .28s cubic-bezier(.4,1.4,.5,1);
+  }
+  .dial.sci .knob{ left:41px; background:radial-gradient(circle at 32% 28%, #b8f0ff, var(--teal) 55%, #0d4a5c 100%); box-shadow:0 2px 6px rgba(0,0,0,0.5), 0 0 12px rgba(79,216,255,0.4); }
+  .dial .needle{
+    position:absolute;
+    top:50%; left:50%;
+    width:2px; height:11px;
+    background:rgba(40,5,8,0.55);
+    border-radius:2px;
+    transform:translate(-50%,-90%) rotate(-35deg);
+    transform-origin:bottom center;
+    transition:transform .28s cubic-bezier(.4,1.4,.5,1);
+  }
+  .dial.sci .needle{ transform:translate(-50%,-90%) rotate(35deg); background:rgba(3,20,26,0.55); }
+
+  /* ---------- Calculator card ---------- */
+  .calc{
+    width:100%;
+    background:linear-gradient(180deg, var(--panel), var(--bg-1));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.03);
+    display:grid;
+    gap:14px;
+  }
+
+  /* ---------- Display ---------- */
+  .display{
+    background:linear-gradient(180deg, #070a12, #0c1120);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px 14px;
+    direction:ltr;
+    text-align:right;
+    position:relative;
+    overflow:hidden;
+    min-height:108px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    gap:4px;
+  }
+  .display::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(79,216,255,0.05), transparent 40%);
+    pointer-events:none;
+  }
+  .display .prev{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--text-dim);
+    min-height:16px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .display .current{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:clamp(26px, 6vw, 40px);
+    color:var(--text);
+    overflow-x:auto;
+    white-space:nowrap;
+    line-height:1.2;
+  }
+  .display .preview{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--teal);
+    min-height:16px;
+    opacity:0.85;
+  }
+  .display .mode-chip{
+    position:absolute;
+    top:10px; left:12px;
+    font-family:'Vazirmatn', sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    color:var(--brass);
+    border:1px solid var(--line);
+    padding:2px 8px;
+    border-radius:999px;
+    background:rgba(255,77,94,0.06);
+  }
+
+  /* ---------- Scientific panel ---------- */
+  .sci-panel{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:8px;
+    max-height:0;
+    opacity:0;
+    overflow:hidden;
+    transition:max-height .32s ease, opacity .28s ease, margin .32s ease;
+  }
+  .calc.sci .sci-panel{
+    max-height:240px;
+    opacity:1;
+  }
+
+  /* ---------- Buttons ---------- */
+  button{
+    font-family:'Manrope','Vazirmatn', sans-serif;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    color:var(--text);
+    font-size:15px;
+    font-weight:600;
+    border-radius:10px;
+    padding:14px 6px;
+    background:var(--panel-2);
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.45),
+      0 7px 12px -2px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.09),
+      inset 0 -2px 4px rgba(0,0,0,0.25);
+    transform:translateY(0);
+    transition:transform .08s ease, background .15s ease, box-shadow .1s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button:active{
+    transform:translateY(4px);
+    box-shadow:
+      0 0 0 rgba(0,0,0,0.45),
+      inset 0 2px 5px rgba(0,0,0,0.5),
+      inset 0 -1px 0 rgba(255,255,255,0.04);
+  }
+  button:focus-visible{ box-shadow:0 0 0 2px var(--teal); }
+
+  .btn-fn{
+    background:var(--panel-3);
+    color:var(--teal);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:
+      0 3px 0 rgba(0,0,0,0.45),
+      0 6px 10px -2px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -2px 4px rgba(0,0,0,0.25);
+  }
+  .btn-fn:hover{ background:#243252; }
+
+  .pad{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:9px;
+  }
+  .btn-num{
+    background:linear-gradient(180deg, #232e48, #1a2338);
+    font-family:'JetBrains Mono', monospace;
+    font-size:18px;
+  }
+  .btn-num:hover{ background:linear-gradient(180deg, #283452, #1e2a44); }
+  .btn-op{
+    background:linear-gradient(180deg, #3a1219, #240d10);
+    color:var(--brass-bright);
+    font-family:'JetBrains Mono', monospace;
+    font-size:19px;
+    border:1px solid rgba(255,77,94,0.18);
+    box-shadow:
+      0 4px 0 #7a1620,
+      0 7px 12px -2px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 0 -2px 4px rgba(0,0,0,0.3);
+  }
+  .btn-op:active{
+    box-shadow:
+      0 0 0 rgba(0,0,0,0.45),
+      inset 0 2px 5px rgba(0,0,0,0.5),
+      inset 0 -1px 0 rgba(255,255,255,0.06);
+  }
+  .btn-op:hover{ background:linear-gradient(180deg, #45151d, #2b0f13); }
+  .btn-clear{
+    background:linear-gradient(180deg, #3a201d, #2a1613);
+    color:var(--danger);
+    border:1px solid rgba(226,87,76,0.18);
+    box-shadow:
+      0 4px 0 #7a2a24,
+      0 7px 12px -2px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 0 -2px 4px rgba(0,0,0,0.3);
+  }
+  .btn-clear:active{
+    box-shadow:
+      0 0 0 rgba(0,0,0,0.45),
+      inset 0 2px 5px rgba(0,0,0,0.5),
+      inset 0 -1px 0 rgba(255,255,255,0.06);
+  }
+  .btn-eq{
+    background:linear-gradient(180deg, var(--teal), var(--teal-dim));
+    color:#06120f;
+    font-weight:800;
+    font-size:19px;
+    grid-column: span 2;
+    box-shadow:
+      0 4px 0 #146073,
+      0 7px 14px -2px rgba(79,216,255,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.35),
+      inset 0 -2px 4px rgba(0,0,0,0.2);
+  }
+  .btn-eq:active{
+    box-shadow:
+      0 0 0 rgba(0,0,0,0.45),
+      inset 0 2px 6px rgba(0,0,0,0.35);
+  }
+  .btn-eq:hover{ filter:brightness(1.08); }
+  .btn-zero{ grid-column: span 2; }
+  .btn-toggle-angle{
+    background:var(--panel-3);
+    color:var(--brass-bright);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.03em;
+  }
+
+  footer.credit{
+    font-family:'Vazirmatn', sans-serif;
+    font-size:11.5px;
+    color:var(--text-dim);
+    opacity:0.6;
+    text-align:center;
+  }
+
+  @media (max-width:480px){
+    .sci-panel{ grid-template-columns:repeat(4, 1fr); }
+    button{ padding:12px 4px; font-size:14px; }
+    .btn-fn{ font-size:11.5px; padding:11px 3px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="brand">
+    <div class="eyebrow">دستگاه محاسبه‌ی دقیق برای دانش‌آموزان</div>
+    <h1>Mosawer <span class="accent">Wafa</span> Ultra Calculator</h1>
+    <div class="sub">ماشین حساب ساده و علمی — چهار عملیه، جذر، مثلثات و بیشتر</div>
+  </div>
+
+  <div class="dial-wrap">
+    <span class="lbl" id="lblSimple">ساده</span>
+    <div class="dial" id="modeDial" role="switch" aria-checked="false" tabindex="0">
+      <div class="track-tick"></div>
+      <div class="needle"></div>
+      <div class="knob"></div>
+    </div>
+    <span class="lbl" id="lblSci">علمی</span>
+  </div>
+
+  <div class="calc" id="calcCard">
+
+    <div class="display">
+      <span class="mode-chip" id="modeChip">SIMPLE</span>
+      <div class="prev" id="prevLine">&nbsp;</div>
+      <div class="current" id="currentLine">0</div>
+      <div class="preview" id="previewLine">&nbsp;</div>
+    </div>
+
+    <div class="sci-panel" id="sciPanel">
+      <button class="btn-fn" data-fn="sin">sin</button>
+      <button class="btn-fn" data-fn="cos">cos</button>
+      <button class="btn-fn" data-fn="tan">tan</button>
+      <button class="btn-fn" data-fn="sqrt">√</button>
+      <button class="btn-fn" data-op="^">x^y</button>
+
+      <button class="btn-fn" data-fn="asin">sin⁻¹</button>
+      <button class="btn-fn" data-fn="acos">cos⁻¹</button>
+      <button class="btn-fn" data-fn="atan">tan⁻¹</button>
+      <button class="btn-fn" data-fn="sq">x²</button>
+      <button class="btn-fn" data-fn="inv">1/x</button>
+
+      <button class="btn-fn" data-fn="log">log</button>
+      <button class="btn-fn" data-fn="ln">ln</button>
+      <button class="btn-fn" data-fn="fact">n!</button>
+      <button class="btn-fn" data-op="(">(</button>
+      <button class="btn-fn" data-op=")">)</button>
+
+      <button class="btn-fn" data-const="pi">π</button>
+      <button class="btn-fn" data-const="e">e</button>
+      <button class="btn-fn" data-fn="exp">eˣ</button>
+      <button class="btn-fn" data-op="%">%</button>
+      <button class="btn-toggle-angle" id="angleToggle">DEG</button>
+    </div>
+
+    <div class="pad">
+      <button class="btn-clear" id="btnClear">C</button>
+      <button class="btn-op" id="btnBack">⌫</button>
+      <button class="btn-op" data-op="%">%</button>
+      <button class="btn-op" data-op="/">÷</button>
+
+      <button class="btn-num" data-num="7">7</button>
+      <button class="btn-num" data-num="8">8</button>
+      <button class="btn-num" data-num="9">9</button>
+      <button class="btn-op" data-op="*">×</button>
+
+      <button class="btn-num" data-num="4">4</button>
+      <button class="btn-num" data-num="5">5</button>
+      <button class="btn-num" data-num="6">6</button>
+      <button class="btn-op" data-op="-">−</button>
+
+      <button class="btn-num" data-num="1">1</button>
+      <button class="btn-num" data-num="2">2</button>
+      <button class="btn-num" data-num="3">3</button>
+      <button class="btn-op" data-op="+">+</button>
+
+      <button class="btn-num" data-fn="negate">±</button>
+      <button class="btn-num btn-zero" data-num="0">0</button>
+      <button class="btn-num" data-num=".">.</button>
+      <button class="btn-eq" id="btnEq">=</button>
+    </div>
+
+  </div>
+
+  <footer class="credit">Mosawer Wafa Ultra Calculator · طراحی و ساخته شده برای محاسبات دقیق</footer>
+</div>
+
+<script>
+(function(){
+  const calcCard   = document.getElementById('calcCard');
+  const dial       = document.getElementById('modeDial');
+  const lblSimple  = document.getElementById('lblSimple');
+  const lblSci     = document.getElementById('lblSci');
+  const modeChip   = document.getElementById('modeChip');
+  const prevLine   = document.getElementById('prevLine');
+  const currentLine= document.getElementById('currentLine');
+  const previewLine= document.getElementById('previewLine');
+  const angleToggle= document.getElementById('angleToggle');
+
+  let expr = '';
+  let angleMode = 'DEG'; // DEG or RAD
+  let sciMode = false;
+
+  // ---------- Mode toggle ----------
+  function setSciMode(on){
+    sciMode = on;
+    calcCard.classList.toggle('sci', on);
+    dial.classList.toggle('sci', on);
+    dial.setAttribute('aria-checked', on ? 'true':'false');
+    lblSimple.classList.toggle('active', !on);
+    lblSci.classList.toggle('active', on);
+    modeChip.textContent = on ? 'SCIENTIFIC' : 'SIMPLE';
+  }
+  dial.addEventListener('click', ()=> setSciMode(!sciMode));
+  dial.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setSciMode(!sciMode); }
+  });
+
+  angleToggle.addEventListener('click', ()=>{
+    angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+    angleToggle.textContent = angleMode;
+    updatePreview();
+  });
+
+  // ---------- Tokenizer ----------
+  function tokenize(str){
+    const tokens = [];
+    let i = 0;
+    const funcs = ['asin','acos','atan','sin','cos','tan','sqrt','log','ln','exp'];
+    while(i < str.length){
+      const c = str[i];
+      if(c === ' '){ i++; continue; }
+      if(/[0-9.]/.test(c)){
+        let num = '';
+        while(i < str.length && /[0-9.]/.test(str[i])){ num += str[i]; i++; }
+        tokens.push({type:'num', value: parseFloat(num)});
+        continue;
+      }
+      if('+-*/^()%!'.includes(c)){
+        tokens.push({type:'op', value:c});
+        i++;
+        continue;
+      }
+      if(c === 'π'){ tokens.push({type:'num', value: Math.PI}); i++; continue; }
+      let matchedFunc = null;
+      for(const f of funcs){
+        if(str.substr(i, f.length) === f){ matchedFunc = f; break; }
+      }
+      if(matchedFunc){
+        tokens.push({type:'func', value: matchedFunc});
+        i += matchedFunc.length;
+        continue;
+      }
+      if(c === 'e'){ tokens.push({type:'num', value: Math.E}); i++; continue; }
+      throw new Error('bad token: ' + c);
+    }
+    return tokens;
+  }
+
+  // ---------- Recursive-descent parser ----------
+  function parse(tokens){
+    let pos = 0;
+    function peek(){ return tokens[pos]; }
+    function next(){ return tokens[pos++]; }
+
+    function parseExpr(){ return parseAddSub(); }
+
+    function parseAddSub(){
+      let node = parseMulDiv();
+      while(peek() && peek().type==='op' && (peek().value==='+' || peek().value==='-')){
+        const op = next().value;
+        const right = parseMulDiv();
+        node = {type:'bin', op, left:node, right};
+      }
+      return node;
+    }
+
+    function parseMulDiv(){
+      let node = parseUnary();
+      while(peek() && peek().type==='op' && (peek().value==='*' || peek().value==='/')){
+        const op = next().value;
+        const right = parseUnary();
+        node = {type:'bin', op, left:node, right};
+      }
+      return node;
+    }
+
+    function parseUnary(){
+      if(peek() && peek().type==='op' && peek().value==='-'){
+        next();
+        return {type:'neg', value: parseUnary()};
+      }
+      if(peek() && peek().type==='op' && peek().value==='+'){
+        next();
+        return parseUnary();
+      }
+      return parsePower();
+    }
+
+    function parsePower(){
+      let node = parsePostfix();
+      if(peek() && peek().type==='op' && peek().value==='^'){
+        next();
+        const right = parseUnary();
+        node = {type:'bin', op:'^', left:node, right};
+      }
+      return node;
+    }
+
+    function parsePostfix(){
+      let node = parseAtom();
+      while(peek() && peek().type==='op' && (peek().value==='!' || peek().value==='%')){
+        const op = next().value;
+        node = {type:'post', op, value:node};
+      }
+      return node;
+    }
+
+    function parseAtom(){
+      const t = peek();
+      if(!t) throw new Error('unexpected end');
+      if(t.type==='num'){ next(); return {type:'num', value:t.value}; }
+      if(t.type==='func'){
+        next();
+        if(!(peek() && peek().type==='op' && peek().value==='(')) throw new Error('expected (');
+        next();
+        const arg = parseExpr();
+        if(!(peek() && peek().type==='op' && peek().value===')')) throw new Error('expected )');
+        next();
+        return {type:'func', name:t.value, arg};
+      }
+      if(t.type==='op' && t.value==='('){
+        next();
+        const node = parseExpr();
+        if(!(peek() && peek().type==='op' && peek().value===')')) throw new Error('expected )');
+        next();
+        return node;
+      }
+      throw new Error('unexpected token ' + JSON.stringify(t));
+    }
+
+    const result = parseExpr();
+    if(pos !== tokens.length) throw new Error('trailing tokens');
+    return result;
+  }
+
+  function factorial(n){
+    if(n < 0 || Math.floor(n) !== n) throw new Error('bad factorial');
+    if(n > 170) return Infinity;
+    let r = 1;
+    for(let k=2;k<=n;k++) r *= k;
+    return r;
+  }
+
+  function evalNode(node){
+    switch(node.type){
+      case 'num': return node.value;
+      case 'neg': return -evalNode(node.value);
+      case 'bin': {
+        const l = evalNode(node.left), r = evalNode(node.right);
+        switch(node.op){
+          case '+': return l + r;
+          case '-': return l - r;
+          case '*': return l * r;
+          case '/': if(r===0) throw new Error('div0'); return l / r;
+          case '^': return Math.pow(l, r);
+        }
+      }
+      case 'post': {
+        const v = evalNode(node.value);
+        if(node.op==='!') return factorial(v);
+        if(node.op==='%') return v/100;
+      }
+      case 'func': {
+        let a = evalNode(node.arg);
+        const toRad = (x)=> angleMode==='DEG' ? x*Math.PI/180 : x;
+        const toDeg = (x)=> angleMode==='DEG' ? x*180/Math.PI : x;
+        switch(node.name){
+          case 'sin': return Math.sin(toRad(a));
+          case 'cos': return Math.cos(toRad(a));
+          case 'tan': return Math.tan(toRad(a));
+          case 'asin': return toDeg(Math.asin(a));
+          case 'acos': return toDeg(Math.acos(a));
+          case 'atan': return toDeg(Math.atan(a));
+          case 'sqrt': if(a<0) throw new Error('neg sqrt'); return Math.sqrt(a);
+          case 'log': return Math.log10(a);
+          case 'ln': return Math.log(a);
+          case 'exp': return Math.exp(a);
+        }
+      }
+    }
+    throw new Error('bad node');
+  }
+
+  function evaluate(str){
+    if(!str || !str.trim()) throw new Error('empty');
+    const tokens = tokenize(str);
+    const tree = parse(tokens);
+    const val = evalNode(tree);
+    if(typeof val !== 'number' || !isFinite(val) || isNaN(val)) throw new Error('bad result');
+    return val;
+  }
+
+  function formatResult(v){
+    if(Math.abs(v) < 1e-12) v = 0;
+    let s = Number(v.toPrecision(12)).toString();
+    if(s.length > 16) s = v.toExponential(6);
+    return s;
+  }
+
+  // ---------- Display ----------
+  function render(){
+    currentLine.textContent = expr === '' ? '0' : expr;
+    updatePreview();
+  }
+
+  function updatePreview(){
+    try{
+      if(expr.trim() === ''){ previewLine.textContent = '\u00A0'; return; }
+      const v = evaluate(expr);
+      previewLine.textContent = '= ' + formatResult(v);
+    }catch(e){
+      previewLine.textContent = '\u00A0';
+    }
+  }
+
+  function appendToExpr(str){
+    expr += str;
+    render();
+  }
+
+  function wrapWithFunc(fnName){
+    if(expr.trim()===''){ expr = fnName + '('; render(); return; }
+    expr = fnName + '(' + expr + ')';
+    render();
+  }
+
+  function clearAll(){
+    expr = '';
+    prevLine.textContent = '\u00A0';
+    render();
+  }
+
+  function backspace(){
+    expr = expr.slice(0, -1);
+    render();
+  }
+
+  function doEquals(){
+    try{
+      const v = evaluate(expr);
+      const result = formatResult(v);
+      prevLine.textContent = expr + ' =';
+      expr = result;
+      render();
+    }catch(e){
+      prevLine.textContent = expr;
+      currentLine.textContent = 'خطا';
+      previewLine.textContent = '\u00A0';
+      expr = '';
+    }
+  }
+
+  // ---------- Button wiring ----------
+  document.querySelectorAll('[data-num]').forEach(btn=>{
+    btn.addEventListener('click', ()=> appendToExpr(btn.getAttribute('data-num')));
+  });
+
+  document.querySelectorAll('[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=> appendToExpr(btn.getAttribute('data-op')));
+  });
+
+  document.querySelectorAll('[data-const]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const c = btn.getAttribute('data-const');
+      appendToExpr(c === 'pi' ? 'π' : 'e');
+    });
+  });
+
+  document.querySelectorAll('[data-fn]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const fn = btn.getAttribute('data-fn');
+      switch(fn){
+        case 'negate':
+          if(expr.trim()==='') return;
+          expr = (expr.startsWith('-(') && expr.endsWith(')')) ? expr.slice(2,-1) : '-(' + expr + ')';
+          render();
+          break;
+        case 'sq':
+          if(expr.trim()==='') return;
+          expr = '(' + expr + ')^2';
+          render();
+          break;
+        case 'inv':
+          if(expr.trim()==='') return;
+          expr = '1/(' + expr + ')';
+          render();
+          break;
+        case 'fact':
+          if(expr.trim()==='') return;
+          expr = '(' + expr + ')!';
+          render();
+          break;
+        default:
+          wrapWithFunc(fn);
+      }
+    });
+  });
+
+  document.getElementById('btnClear').addEventListener('click', clearAll);
+  document.getElementById('btnBack').addEventListener('click', backspace);
+  document.getElementById('btnEq').addEventListener('click', doEquals);
+
+  // ---------- Keyboard support ----------
+  window.addEventListener('keydown', (e)=>{
+    if(/[0-9.]/.test(e.key)){ appendToExpr(e.key); return; }
+    if(['+','-','*','/','^','(',')','%'].includes(e.key)){ appendToExpr(e.key); return; }
+    if(e.key === 'Enter' || e.key === '='){ e.preventDefault(); doEquals(); return; }
+    if(e.key === 'Backspace'){ backspace(); return; }
+    if(e.key === 'Escape'){ clearAll(); return; }
+  });
+
+  render();
+  setSciMode(false);
+})();
+</script>
+
+</body>
+</html>
